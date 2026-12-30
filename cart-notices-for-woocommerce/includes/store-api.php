@@ -18,6 +18,7 @@ class BeRocket_Cart_Notices_Store_API {
             'schema_type' => ARRAY_A,
         ));
         add_action('wp', array(__CLASS__, 'prepare_page'), 20);
+        add_filter('pre_render_block', array(__CLASS__, 'prepare_block'), 10, 2);
         add_filter('render_block', array(__CLASS__, 'render_container'), 10, 2);
     }
 
@@ -36,10 +37,29 @@ class BeRocket_Cart_Notices_Store_API {
     }
 
     public static function prepare_page() {
-        self::$block_page = (is_cart() && has_block('woocommerce/cart'))
-            || (is_checkout() && has_block('woocommerce/checkout'));
-        if( ! self::$block_page ) {
+        if( (is_cart() && has_block('woocommerce/cart')) || (is_checkout() && has_block('woocommerce/checkout')) ) {
+            self::enable_block_page();
+        }
+    }
+
+    public static function prepare_block($pre_render, $block) {
+        if( $pre_render === null && (($block['blockName'] === 'woocommerce/cart' && is_cart())
+            || ($block['blockName'] === 'woocommerce/checkout' && is_checkout())) ) {
+            self::enable_block_page();
+        }
+        return $pre_render;
+    }
+
+    private static function enable_block_page() {
+        if( self::$block_page ) {
             return;
+        }
+        self::$block_page = true;
+
+        // A template can render the block after the footer script was registered.
+        $script = wp_scripts()->registered['berocket_cart_notices_front'] ?? null;
+        if( $script ) {
+            $script->deps = array('jquery', 'wp-data', 'wc-blocks-data-store');
         }
         $plugin = BeRocket_cart_notices::getInstance();
         // Block notices are rendered before wp_head. Use our own current-cart container instead.

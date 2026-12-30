@@ -33,7 +33,7 @@ class BeRocket_conditions_cart_notice extends BeRocket_conditions {
         $role_names = array('guest' => __( 'Guest / Logged-out Users', 'cart-notices-for-woocommerce' )) + $role_names;
         $name_attribute = (empty($options['is_example']) ? '' : 'data-') . 'name';
 
-        $html .= '<div class="br_cond_user_roles">';
+        $html .= '<div class="br_cond_user_roles br-settings-v2-condition-options-inline">';
         foreach($role_names as $role_slug => $role_name) {
             $html .= '<label><input type="checkbox" value="' . esc_attr($role_slug) . '" ' . $name_attribute . '="' . esc_attr($name) . '[roles][]"' . (in_array($role_slug, $roles, true) ? ' checked' : '') . '> ' . esc_html(translate_user_role($role_name)) . '</label>';
         }
@@ -358,33 +358,33 @@ class BeRocket_cart_notice_custom_post extends BeRocket_custom_post_class {
         $this->add_meta_box('description', __( 'Description', 'cart-notices-for-woocommerce' ), false, 'side');
     }
     public function price_var($post) {
-        return '<tr><th>'.__('Variables', 'cart-notices-for-woocommerce').'</th>
-        <td>
+        return '<th scope="row">'.__('Variables', 'cart-notices-for-woocommerce').'</th>
+        <td class="br-cart-notice-variables">
             <p><strong>%price%</strong> - '.__('required additional cost amount for minimum price', 'cart-notices-for-woocommerce').'</p>
             <p><strong>%price_total%</strong> - '.__('notice price', 'cart-notices-for-woocommerce').'</p>
             <p><strong>%price_cart%</strong> - '.__('cart total cost', 'cart-notices-for-woocommerce').'</p>
-        </td></tr>';
+        </td>';
     }
     public function time_var($post) {
-        return '<tr><th>'.__('Variables', 'cart-notices-for-woocommerce').'</th>
-        <td>
+        return '<th scope="row">'.__('Variables', 'cart-notices-for-woocommerce').'</th>
+        <td class="br-cart-notice-variables">
             <p><strong>%time%</strong> - '.__('time before deadline', 'cart-notices-for-woocommerce').'</p>
-        </td></tr>';
+        </td>';
     }
     public function products_var($post) {
-        return '<tr><th>'.__('Variables', 'cart-notices-for-woocommerce').'</th>
-        <td>
+        return '<th scope="row">'.__('Variables', 'cart-notices-for-woocommerce').'</th>
+        <td class="br-cart-notice-variables">
             <p><strong>%product%</strong> - '.__('list of products that matching', 'cart-notices-for-woocommerce').'</p>
             <p><strong>%quantity%</strong> - '.__('quantity of matching products', 'cart-notices-for-woocommerce').'</p>
             <p><strong>%quantity_over_min%</strong> - '.__('quantity of products over minimum', 'cart-notices-for-woocommerce').'</p>
             <p><strong>%quantity_over_max%</strong> - '.__('quantity of products under maximum', 'cart-notices-for-woocommerce').'</p>
-        </td></tr>';
+        </td>';
     }
     public function category_var($post) {
-        return '<tr><th>'.__('Variables', 'cart-notices-for-woocommerce').'</th>
-        <td>
+        return '<th scope="row">'.__('Variables', 'cart-notices-for-woocommerce').'</th>
+        <td class="br-cart-notice-variables">
             <p><strong>%category%</strong> - '.__('category name', 'cart-notices-for-woocommerce').'</p>
-        </td></tr>';
+        </td>';
     }
     public function description($post) {
         $html = '<p>Conditions uses to get needed products from cart that will be used for other limitations</p>';
@@ -402,6 +402,10 @@ class BeRocket_cart_notice_custom_post extends BeRocket_custom_post_class {
         echo $echo;
     }
     public function minmax_settings($post) {
+        global $pagenow;
+        $settings_url = 'post.php' === $pagenow && ! empty( $post->ID )
+            ? admin_url( 'post.php?post=' . absint( $post->ID ) . '&action=edit' )
+            : admin_url( 'post-new.php?post_type=' . sanitize_key( $this->post_name ) );
         wp_enqueue_script( 'berocket_aapf_widget-colorpicker' );
         wp_enqueue_script( 'berocket_aapf_widget-admin' );
         wp_enqueue_style( 'brjsf-ui' );
@@ -423,7 +427,11 @@ class BeRocket_cart_notice_custom_post extends BeRocket_custom_post_class {
         foreach($product_categories as $category) {
             $categories[] = array('value' => $category->term_id, 'text' => $category->name);
         }
-        echo '<div class="br_framework_settings br_alabel_settings">';
+        $settings_class = 'br_framework_settings br_alabel_settings br-cart-notice-editor-settings';
+        if ( 2 === $BeRocket_cart_notices->settings_ui_version() ) {
+            $settings_class .= ' br-settings-v2 br-settings-v2-editor-panel';
+        }
+        echo '<div class="' . esc_attr( $settings_class ) . '">';
         $BeRocket_cart_notices->display_admin_settings(
             array(
                 'Cart price' => array(
@@ -712,14 +720,18 @@ class BeRocket_cart_notice_custom_post extends BeRocket_custom_post_class {
                     'referer' => array(
                         "type"     => "text",
                         "label"    => __('Referer host', 'cart-notices-for-woocommerce'),
+                        "label_for"=> __('Match the recorded external referring host, for example www.example.com. Enter the host without a protocol or path. Leave empty to allow any referrer.', 'cart-notices-for-woocommerce'),
                         "name"     => "referer",
                         "value"    => $options['referer'],
+                        "extra"    => 'placeholder="www.example.com"',
                     ),
                 ),
             ),
             array(
                 'name_for_filters' => $this->hook_name,
+                'settings_url' => $settings_url,
                 'hide_header' => true,
+                'hide_header_links' => true,
                 'hide_form' => true,
                 'hide_additional_blocks' => true,
                 'hide_save_button' => true,
@@ -735,13 +747,13 @@ class BeRocket_cart_notice_custom_post extends BeRocket_custom_post_class {
             $timezone = sprintf('UTC%+g', (float) get_option('gmt_offset', 0));
         }
 
-        $html .= '<th scope="row">'.__('Campaign schedule', 'cart-notices-for-woocommerce').'</th><td><div class="br_field">';
+        $html .= '<th scope="row">'.__('Campaign schedule', 'cart-notices-for-woocommerce').'</th><td><div class="br_field br-cart-notice-schedule">';
         $html .= '<p><label for="br_notice_campaign_start">'.__('Start date and time', 'cart-notices-for-woocommerce').'</label>';
         $html .= '<input id="br_notice_campaign_start" type="datetime-local" step="60" name="'.$this->post_name.'[campaign_start]" value="'.esc_attr($options['campaign_start'] ?? '').'"></p>';
         $html .= '<p><label for="br_notice_campaign_end">'.__('End date and time', 'cart-notices-for-woocommerce').'</label>';
         $html .= '<input id="br_notice_campaign_end" type="datetime-local" step="60" name="'.$this->post_name.'[campaign_end]" value="'.esc_attr($options['campaign_end'] ?? '').'"></p>';
-        $html .= '<p><button type="button" class="button tiny-button br_notice_campaign_schedule_clear">'.__('Clear both', 'cart-notices-for-woocommerce').'</button></p>';
-        $html .= '<p><small>'.sprintf(__('Leave a field empty to remove that limit. Times use the WordPress timezone: %s.', 'cart-notices-for-woocommerce'), esc_html($timezone)).'</small></p>';
+        $html .= '<p class="br-cart-notice-schedule-actions"><button type="button" class="button tiny-button br_notice_campaign_schedule_clear">'.__('Clear both', 'cart-notices-for-woocommerce').'</button></p>';
+        $html .= '<p class="br-cart-notice-schedule-help"><small>'.sprintf(__('Leave a field empty to remove that limit. Times use the WordPress timezone: %s.', 'cart-notices-for-woocommerce'), esc_html($timezone)).'</small></p>';
         $html .= '</div></td>';
         return $html;
     }
@@ -781,20 +793,20 @@ class BeRocket_cart_notice_custom_post extends BeRocket_custom_post_class {
     public function condition_additional($echo, $post) {
         $options = $this->get_option( $post->ID );
         $condition_mode = br_get_value_from_array($options, 'condition_mode');
-        $echo['open_settings']          = '<h3>'.__('Condition Additional settings', 'cart-notices-for-woocommerce').'</h3><table>';
-        $echo['condition_mode_open']    = '<tr><th>'.__('Condition Mode', 'cart-notices-for-woocommerce').'</th><td>';
+        $echo['open_settings']          = '<div class="br-settings-v2 br-settings-v2-condition-options br-cart-notice-condition-options"><h3>'.__('Condition Additional settings', 'cart-notices-for-woocommerce').'</h3><table>';
+        $echo['condition_mode_open']    = '<tr><th scope="row">'.__('Condition Mode', 'cart-notices-for-woocommerce').'</th><td><div class="br-cart-notice-modes">';
 
-        $echo['condition_mode_normal1'] = '<p><label>';
-        $echo['condition_mode_normal2'] = '<input name="'.$this->post_name.'[condition_mode]" type="radio" value="normal"'.(empty($condition_mode) || $condition_mode == 'normal' ? ' checked' : '').'>';
-        $echo['condition_mode_normal3'] = __('Normal', 'cart-notices-for-woocommerce').'</label>
-        <small>'.__('Condition will check each product, but display only one notice for products summary', 'cart-notices-for-woocommerce').'</small></p>';
+        $echo['condition_mode_normal1'] = '<p class="br-cart-notice-mode"><label>';
+        $echo['condition_mode_normal2'] = '<input name="'.$this->post_name.'[condition_mode]" type="radio" value="normal" aria-labelledby="br-notice-mode-normal-label" aria-describedby="br-notice-mode-normal-description"'.(empty($condition_mode) || $condition_mode == 'normal' ? ' checked' : '').'>';
+        $echo['condition_mode_normal3'] = '<span><strong id="br-notice-mode-normal-label">'.__('Normal', 'cart-notices-for-woocommerce').'</strong>
+        <small id="br-notice-mode-normal-description">'.__('Condition will check each product, but display only one notice for products summary', 'cart-notices-for-woocommerce').'</small></span></label></p>';
 
-        $echo['condition_mode_cart1']   = '<p><label>';
-        $echo['condition_mode_cart2']   = '<input name="'.$this->post_name.'[condition_mode]" type="radio" value="cart"'.($condition_mode == 'cart' ? ' checked' : '').'>';
-        $echo['condition_mode_cart3']   = __('Cart', 'cart-notices-for-woocommerce').'</label>
-        <small>'.__('Condition will check all products in cart and display only one notice for cart summary', 'cart-notices-for-woocommerce').'</small></p>';
-        $echo['condition_mode_close']   = '</td></tr>';
-        $echo['close_settings']         = '</table>';
+        $echo['condition_mode_cart1']   = '<p class="br-cart-notice-mode"><label>';
+        $echo['condition_mode_cart2']   = '<input name="'.$this->post_name.'[condition_mode]" type="radio" value="cart" aria-labelledby="br-notice-mode-cart-label" aria-describedby="br-notice-mode-cart-description"'.($condition_mode == 'cart' ? ' checked' : '').'>';
+        $echo['condition_mode_cart3']   = '<span><strong id="br-notice-mode-cart-label">'.__('Cart', 'cart-notices-for-woocommerce').'</strong>
+        <small id="br-notice-mode-cart-description">'.__('Condition will check all products in cart and display only one notice for cart summary', 'cart-notices-for-woocommerce').'</small></span></label></p>';
+        $echo['condition_mode_close']   = '</div></td></tr>';
+        $echo['close_settings']         = '</table></div>';
         return $echo;
     }
     public function get_option( $post_id ) {

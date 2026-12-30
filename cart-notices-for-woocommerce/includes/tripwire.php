@@ -1,7 +1,7 @@
 <?php
 class BeRocket_cart_notices_Tripwire extends BeRocket_plugin_variations {
     public $plugin_name = 'cart_notices';
-    public $version_number = 10;
+    public $version_number = 0;
     public $types;
     function __construct() {
         parent::__construct();

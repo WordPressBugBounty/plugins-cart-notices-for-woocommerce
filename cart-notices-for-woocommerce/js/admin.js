@@ -4,10 +4,27 @@ var br_savin_ajax = false;
     $(document).ready( function () {
         $(document).on('click', '.br_notices_page_add', function(event) {
             event.preventDefault();
-            if( $('.id_'+$('.br_notices_page_select').val()).length == 0 ) {
-                var html = '<li class="br_notices_page_id id_'+$('.br_notices_page_select').val()+'"><input type="hidden" name="br-cart_notices-options[pages][]" value="'+$('.br_notices_page_select').val()+'"><button type="button" class="button br_notices_page_remove">'+$('.br_notices_page_select').find('option:selected').text()+'</button></li>';
-                $('.br_notices_pages').append($(html));
+            var $button = $(this);
+            var $field = $button.closest('td');
+            var $select = $field.find('.br_notices_page_select');
+            var $pages = $field.find('.br_notices_pages');
+            var pageId = $select.val();
+            if ($pages.children('.id_' + pageId).length) {
+                return;
             }
+
+            var $page = $('<li>', { class: 'br_notices_page_id id_' + pageId });
+            $('<input>', {
+                type: 'hidden',
+                name: 'br-cart_notices-options[pages][]',
+                value: pageId,
+            }).appendTo($page);
+            $('<button>', {
+                type: 'button',
+                class: 'button br_notices_page_remove',
+                text: $select.find('option:selected').text(),
+            }).toggleClass('not_berocket_button', $button.hasClass('not_berocket_button')).appendTo($page);
+            $pages.append($page);
         });
         $(document).on('click', '.br_notices_page_remove', function(event) {
             $(this).parents('.br_notices_page_id').remove();

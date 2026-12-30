@@ -44,6 +44,7 @@ class BeRocket_cart_notices extends BeRocket_Framework {
             'key'         => '',
             'name'        => '',
             'plugin_name' => 'cart_notices',
+            'has_premium' => false,
             'full_name'   => 'WooCommerce Cart Notices',
             'norm_name'   => 'Cart Notices',
             'price'       => '',
@@ -70,6 +71,8 @@ class BeRocket_cart_notices extends BeRocket_Framework {
         $this->values = array(
             'settings_name' => 'br-cart_notices-options',
             'option_page'   => 'br-cart_notices',
+            'ui_version'    => 2,
+            'show_plugin_recommendations' => true,
             'premium_slug'  => 'woocommerce-cart-notices',
             'free_slug'     => 'cart-notices-for-woocommerce',
             'hpos_comp'     => true
@@ -909,16 +912,12 @@ class BeRocket_cart_notices extends BeRocket_Framework {
                 'General' => array(
                     'icon' => 'cog',
                 ),
-                'Cart Notices' => array(
-                    'icon' => 'plus-square',
-                    'link' => admin_url( 'edit.php?post_type=br_notice' ),
-                ),
                 'Custom CSS' => array(
                     'icon' => 'css3'
                 ),
-                'License' => array(
-                    'icon' => 'unlock-alt',
-                    'link' => admin_url( 'admin.php?page=berocket_account' )
+                'Cart Notices' => array(
+                    'icon' => 'plus-square',
+                    'link' => admin_url( 'edit.php?post_type=br_notice' ),
                 ),
             ),
             array(
@@ -1020,6 +1019,8 @@ class BeRocket_cart_notices extends BeRocket_Framework {
         ) );
     }
     public function section_pages($field_option, $options) {
+        $button_variant = 2 === $this->settings_ui_version() ? ' not_berocket_button' : '';
+        $remove_button_class = 'button br_notices_page_remove' . $button_variant;
         $woo_pages = array(
             'shop'      => '[WOO SHOP]',
             'category'  => '[WOO CATEGORIES]',
@@ -1030,13 +1031,13 @@ class BeRocket_cart_notices extends BeRocket_Framework {
             if( isset($options['pages']) && is_array($options['pages']) ) {
                 foreach($options['pages'] as $page_id) {
                     if( array_key_exists($page_id, $woo_pages) ) {
-                        $html .= '<li class="br_notices_page_id id_'.$page_id.'"><input type="hidden" name="br-cart_notices-options[pages][]" value="'.$page_id.'"><button type="button" class="button br_notices_page_remove">'.$woo_pages[$page_id].'</button></li>';
+                        $html .= '<li class="br_notices_page_id id_'.$page_id.'"><input type="hidden" name="br-cart_notices-options[pages][]" value="'.$page_id.'"><button type="button" class="'.esc_attr($remove_button_class).'">'.$woo_pages[$page_id].'</button></li>';
                         continue;
                     }
                     $current_language = apply_filters( 'wpml_current_language', NULL );
                     $cpage_id = apply_filters( 'wpml_object_id', $page_id, 'page', true, $current_language );
                     $page = get_post($cpage_id);
-                    $html .= '<li class="br_notices_page_id id_'.$page_id.'"><input type="hidden" name="br-cart_notices-options[pages][]" value="'.$page_id.'"><button type="button" class="button br_notices_page_remove">'.$page->post_title.'</button></li>';
+                    $html .= '<li class="br_notices_page_id id_'.$page_id.'"><input type="hidden" name="br-cart_notices-options[pages][]" value="'.$page_id.'"><button type="button" class="'.esc_attr($remove_button_class).'">'.$page->post_title.'</button></li>';
                 }
             }
         $html .= '</ul>';
@@ -1051,7 +1052,7 @@ class BeRocket_cart_notices extends BeRocket_Framework {
                 $html .= '<option value="'.$page_id.'">'.$page->post_title.'</option>';
             }
         $html .= '</select>
-        <button type="button" class="button br_notices_page_add">' . __('Add page', 'cart-notices-for-woocommerce') .'</button></td></tr>';
+        <button type="button" class="' . esc_attr( 'button br_notices_page_add' . $button_variant ) . '">' . __('Add page', 'cart-notices-for-woocommerce') .'</button></td></tr>';
         return $html;
     }
     public function section_shortcode() {

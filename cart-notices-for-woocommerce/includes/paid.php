@@ -1,7 +1,7 @@
 <?php
 class BeRocket_cart_notices_Paid extends BeRocket_plugin_variations {
     public $plugin_name = 'cart_notices';
-    public $version_number = 15;
+    public $version_number = 0;
     public function __construct() {
         $this->info = array(
             'id'          => 9,
@@ -17,8 +17,8 @@ class BeRocket_cart_notices_Paid extends BeRocket_plugin_variations {
         );
         parent::__construct();
         add_action('init', array($this, 'custom_init'), 100);
-        add_filter('brfr_data_berocket_cart_notice_custom_post', array($this, 'post_data_options'), $this->version_number);
-        add_action('admin_init', array($this, 'admin_init'), $this->version_number);
+        add_filter('brfr_data_berocket_cart_notice_custom_post', array($this, 'post_data_options'), 15);
+        add_action('admin_init', array($this, 'admin_init'), 15);
     }
     public function post_data_options($data) {
         echo '<script>
@@ -97,8 +97,8 @@ class BeRocket_cart_notices_Paid extends BeRocket_plugin_variations {
         return $options;
     }
     public function admin_init() {
-        add_filter('BeRocket_cart_notice_custom_post_after_conditions', array($this, 'condition_additional'), $this->version_number, 2);
-        add_filter('berocket_br_notice_get_option', array($this, 'notice_get_option'), $this->version_number, 2);
+        add_filter('BeRocket_cart_notice_custom_post_after_conditions', array($this, 'condition_additional'), 15, 2);
+        add_filter('berocket_br_notice_get_option', array($this, 'notice_get_option'), 15, 2);
     }
     public function condition_additional($echo, $post) {
         $BeRocket_cart_notice_custom_post = BeRocket_cart_notice_custom_post::getInstance();
@@ -108,10 +108,10 @@ class BeRocket_cart_notices_Paid extends BeRocket_plugin_variations {
             $echo,
             'condition_mode_cart3',
             array(
-                'condition_mode_each1' => '<p><label>',
-                'condition_mode_each2' => '<input name="br_notice[condition_mode]" type="radio" value="each"'.($condition_mode == 'each' ? ' checked' : '').'>',
-                'condition_mode_each3' => __('Each product', 'cart-notices-for-woocommerce').'</label>
-                <small>'.__('Condition will check each product and will display one notice for each product, that match conditions', 'cart-notices-for-woocommerce').'</small></p>',
+                'condition_mode_each1' => '<p class="br-cart-notice-mode"><label>',
+                'condition_mode_each2' => '<input name="br_notice[condition_mode]" type="radio" value="each" aria-labelledby="br-notice-mode-each-label" aria-describedby="br-notice-mode-each-description"'.($condition_mode == 'each' ? ' checked' : '').'>',
+                'condition_mode_each3' => '<span><strong id="br-notice-mode-each-label">'.__('Each product', 'cart-notices-for-woocommerce').'</strong>
+                <small id="br-notice-mode-each-description">'.__('Condition will check each product and will display one notice for each product, that match conditions', 'cart-notices-for-woocommerce').'</small></span></label></p>',
             )
         );
         return $echo;

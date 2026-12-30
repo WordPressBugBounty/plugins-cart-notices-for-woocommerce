@@ -4,8 +4,8 @@ Contributors: berocket, dholovnia
 Donate link: https://berocket.com/?utm_source=wordpress_org&utm_medium=donate&utm_campaign=cart_notices
 Tags: cart notice, checkout notice, cart ad, cart message, cart alerts
 Requires at least: 5.0
-Tested up to: 7.1.4
-Stable tag: 3.9
+Tested up to: 7.2
+Stable tag: 3.10
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,13 @@ You can try this plugin's admin side [here](https://berocket.com/product/woocomm
 ---
 
 == Changelog ==
+
+= 3.10 =
+* Security - Use fixed admin URLs for tab links when adding or editing cart notices.
+* Fix - Load cart notices when a template renders the WooCommerce Cart or Checkout block.
+* Enhancement - Reorganize notice settings and the notice editor in the new BeRocket settings interface.
+* Security - Check permissions for settings transfers and validate imported data before applying changes.
+* Fix - Preserve encoded URLs when replacing links during settings import.
 
 = 3.9 =
 * Feature - Added Graphite with gold accent and Festive green card notice styles.
